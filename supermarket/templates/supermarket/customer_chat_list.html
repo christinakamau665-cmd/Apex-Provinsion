@@ -1,0 +1,68 @@
+{% extends 'supermarket/base.html' %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="page-title">Customer Inbox</h2>
+        <span style="color: var(--muted); font-size: 0.85rem;">Manage incoming customer inquiries and orders</span>
+    </div>
+</div>
+
+<div class="data-card mt-3">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Contact Info</th>
+                <th>Subject</th>
+                <th>Product</th>
+                <th>Status</th>
+                <th>Received</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for chat in chats %}
+            <tr>
+                <td style="font-weight: 600;">{{ chat.customer_name }}</td>
+                <td>
+                    <small style="display: block; font-weight: 500;">{{ chat.customer_phone|default:"-" }}</small>
+                    <small style="color: var(--muted);">{{ chat.customer_email|default:"" }}</small>
+                </td>
+                <td>{{ chat.subject|default:"Order Inquiry" }}</td>
+                <td>
+                    {% if chat.product %}
+                        <span class="badge-ok" style="background-color: var(--darkened-bg); color: var(--primary); padding: 4px 8px; border-radius: 4px; font-weight: 500;">
+                            {{ chat.product.name }}
+                        </span>
+                    {% else %}
+                        <span style="color: var(--muted);">-</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if chat.status == 'new' %}
+                        <span class="badge-low" style="background-color: var(--message-error-bg); color: var(--error-fg); padding: 4px 8px; border-radius: 4px; font-weight: 600;">New</span>
+                    {% elif chat.status == 'in_progress' %}
+                        <span class="badge-warn" style="background-color: var(--message-warning-bg); color: var(--accent); padding: 4px 8px; border-radius: 4px; font-weight: 600;">In Progress</span>
+                    {% else %}
+                        <span class="badge-ok" style="background-color: var(--message-success-bg); color: #00873E; padding: 4px 8px; border-radius: 4px; font-weight: 600;">Responded</span>
+                    {% endif %}
+                </td>
+                <td>{{ chat.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    <a href="{% url 'customer_chat_detail' chat.pk %}" class="btn btn-sm btn-primary" style="font-weight: 600; font-size: 0.85rem; border-radius: 6px; text-decoration: none; padding: 5px 12px;">
+                        Open
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="color: var(--muted); text-align: center; padding: 40px; font-size: 0.95rem;">
+                    No customer chats found.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
